@@ -6,7 +6,9 @@
 2. **Climate Change & Waste (The Problem)**
 
  a).**Landfill methane:** Organic and kitchen waste rotting without oxygen releases methane, a potent greenhouse gas.
+ 
  b).**Energy & material loss:** Throwing away recyclables (paper, plastic, metal, glass) and discarding usable clothes or items wastes manufacturing energy and                                    drives open burning.
+ 
  c).**Accessibility gap:** Typing-heavy or English-only tools leave out older and non-technical household members.
 
 ### 3. How CleanDrop Helps
