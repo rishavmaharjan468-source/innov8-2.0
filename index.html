@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanDrop (क्लिनड्रप) – Climate, Waste & AI Web App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f3f6f4;
+      color: #1e293b;
+      padding: 18px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+      color: white;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 { font-size: 30px; }
+    header p { font-size: 15px; opacity: 0.95; }
+
+    .stats-bar { display: flex; gap: 12px; }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-pill .num { font-size: 20px; font-weight: bold; }
+    .stat-pill .lbl { font-size: 12px; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-box {
+      background: white;
+      border-left: 5px solid #2e7d32;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .summary-box .s-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .summary-box .s-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1b5e20;
+    }
+
+    .summary-box .s-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 190px;
+      padding: 14px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      color: #334155;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #1b5e20;
+      color: white;
+      border-color: #1b5e20;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: #1b5e20;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .visual-card {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .visual-card * {
+      pointer-events: none;
+    }
+
+    .visual-card:hover {
+      border-color: #4caf50;
+      background: #f1f8e9;
+    }
+
+    .visual-card.selected {
+      border-color: #1b5e20;
+      background: #dcfce7;
+      box-shadow: 0 0 0 2px rgba(27, 94, 32, 0.25);
+    }
+
+    .visual-card .photo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .visual-card .name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .visual-card .price {
+      font-size: 14px;
+      color: #1b5e20;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .picked-banner {
+      background: #e8f5e9;
+      border-left: 5px solid #2e7d32;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1b5e20;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #1e293b;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .estimate-box {
+      background: #e8f5e9;
+      border: 2px dashed #2e7d32;
+      padding: 14px;
+      border-radius: 10px;
+      margin: 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1b5e20;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.primary {
+      width: 100%;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary:hover { background: #1b5e20; }
+
+    button.voice-btn {
+      width: auto;
+      background: #1565c0;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.voice-btn:hover { background: #0d47a1; }
+    button.voice-btn.listening {
+      background: #dc2626;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .voice-status {
+      font-size: 13px;
+      color: #1565c0;
+      font-weight: 600;
+      min-height: 18px;
+      margin-bottom: 12px;
+    }
+
+    .pickup-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .pickup-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #f59e0b;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pickup-item.done { border-left-color: #2e7d32; opacity: 0.85; }
+    .pickup-info h4 { font-size: 16px; }
+    .pickup-info p { font-size: 13px; color: #475569; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-done { background: #dcfce7; color: #166534; }
+    .badge-compost { background: #dcfce7; color: #166534; }
+    .badge-recycle { background: #dbeafe; color: #1e40af; }
+    .badge-landfill { background: #e2e8f0; color: #334155; }
+    .badge-hazard { background: #fee2e2; color: #991b1b; }
+
+    .action-btns { display: flex; gap: 6px; }
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-complete { background: #1565c0; }
+    .btn-delete { background: #dc2626; }
+    .empty { color: #64748b; font-size: 15px; font-style: italic; }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .search-row input { flex: 1; min-width: 200px; }
+    .search-row button.primary { width: auto; padding: 12px 24px; }
+
+    .explorer-result {
+      display: none;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 2px solid #e2e8f0;
+    }
+    .explorer-result.show { display: block; }
+
+    .big-preview {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .big-photo {
+      width: 110px;
+      height: 110px;
+      background: white;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+
+    .reason-box {
+      background: #f1f8e9;
+      border-left: 5px solid #2e7d32;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .info-box .label {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .info-box .value {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .recycle-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 22px;
+      background: #ef4444;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-recycled {
+      height: 100%;
+      background: #16a34a;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .ai-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-top: 5px solid #1b5e20;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .ai-card .icon { font-size: 32px; margin-bottom: 6px; }
+    .ai-card h3 { font-size: 17px; color: #1b5e20; margin-bottom: 6px; }
+    .ai-card p { font-size: 14px; color: #334155; }
+    .note-box {
+      background: #fffbeb;
+      border-left: 5px solid #d97706;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #78350f;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>CleanDrop (क्लिनड्रप)</h1>
+        <p>Scrap buyer booking, waste guide & voice search (कबाडी बोलाउने र फोहोर चिन्ने माध्यम)</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <div class="num" id="totalKg">0 kg</div>
+          <div class="lbl">Sold (बेचेको)</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="totalEarned">Rs. 0</div>
+          <div class="lbl">Earned (कमाइ)</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="summary-strip">
+      <div class="summary-box">
+        <div class="s-label">Avg. Waste / Person (एक जनाको दैनिक फोहोर)</div>
+        <div class="s-val">~300 g / day</div>
+        <div class="s-sub">Approx. urban estimate (अनुमानित औसत)</div>
+      </div>
+      <div class="summary-box">
+        <div class="s-label">Daily Waste Outcome (दैनिक निस्कने फोहोर)</div>
+        <div class="s-val">~1.5 kg / 5-person home</div>
+        <div class="s-sub">Approx. household daily total (अनुमानित घरायसी)</div>
+      </div>
+      <div class="summary-box">
+        <div class="s-label">Can Be Composted (कम्पोस्ट / मल बन्न सक्ने)</div>
+        <div class="s-val">~45% – 65%</div>
+        <div class="s-sub">Mostly food & garden scraps (कुहिने फोहोर)</div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" id="tab1">1. Call Trash Buyer (कबाडी बोलाउनुहोस्)</button>
+      <button type="button" class="tab-btn" id="tab2">2. Trash Photo Guide (फोहोरको जानकारी)</button>
+      <button type="button" class="tab-btn" id="tab3">3. Climate & AI Roadmap (जलवायु र AI)</button>
+    </div>
+
+    <!-- PAGE 1: BOOK BUYER -->
+    <div id="page1" class="page active">
+      <div class="card">
+        <h2>Tap a Picture to Add Trash Automatically (तस्बिर छान्नुहोस् - अर्डरमा आफैं जोडिन्छ)</h2>
+        <p class="hint-text">No typing needed for trash type—just tap any picture card below. (फोहोरको नाम टाइप गर्नु पर्दैन—तस्बिर छुनुहोस्।)</p>
+        <div class="visual-grid" id="page1Grid">
+          <div class="visual-card selected" data-index="0">
+            <div class="photo">📰</div>
+            <div class="name">Paper & Box (कागज / गत्ता)</div>
+            <div class="price">Rs. 20 / kg</div>
+          </div>
+          <div class="visual-card" data-index="1">
+            <div class="photo">🧴</div>
+            <div class="name">Plastic Bottle (प्लास्टिक)</div>
+            <div class="price">Rs. 25 / kg</div>
+          </div>
+          <div class="visual-card" data-index="2">
+            <div class="photo">🥫</div>
+            <div class="name">Metal & Tin (फलाम / टिन)</div>
+            <div class="price">Rs. 45 / kg</div>
+          </div>
+          <div class="visual-card" data-index="3">
+            <div class="photo">🍾</div>
+            <div class="name">Glass Bottle (सिसा)</div>
+            <div class="price">Rs. 10 / kg</div>
+          </div>
+          <div class="visual-card" data-index="4">
+            <div class="photo">🔋</div>
+            <div class="name">Battery / Wire (ब्याट्री / तार)</div>
+            <div class="price">Rs. 80 / kg</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card" id="orderCard">
+          <h2>Order a Buyer (कबाडी लिन बोलाउनुहोस्)</h2>
+          <div class="picked-banner" id="pickedBanner">
+            Selected for Order (छानिएको फोहोर): Paper / Cardboard (कागज / गत्ता)
+          </div>
+          <form id="bookingForm">
+            <div class="form-group">
+              <label>Your Name (तपाईंको नाम)</label>
+              <input type="text" id="name" placeholder="e.g. Ram Bahadur (राम बहादुर)" required />
+            </div>
+            <div class="form-group">
+              <label>House / Area (घर / ठाउँ)</label>
+              <input type="text" id="address" placeholder="e.g. Kirtipur (कीर्तिपुर)" required />
+            </div>
+            <div class="form-group">
+              <label>Phone Number (फोन नम्बर)</label>
+              <input type="tel" id="phone" placeholder="e.g. 98XXXXXXXX" required />
+            </div>
+            <div class="form-group">
+              <label>Trash Type (फोहोरको प्रकार)</label>
+              <select id="wasteType">
+                <option value="0">Paper / Cardboard (कागज / गत्ता) - Rs. 20/kg</option>
+                <option value="1">Plastic Bottles (प्लास्टिकका बोतल) - Rs. 25/kg</option>
+                <option value="2">Metal / Iron / Tin (फलाम / टिन) - Rs. 45/kg</option>
+                <option value="3">Glass Bottles (सिसाका बोतल) - Rs. 10/kg</option>
+                <option value="4">E-Waste (पुरानो ब्याट्री / तार) - Rs. 80/kg</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Estimated Weight in kg (अनुमानित तौल - किलो)</label>
+              <input type="number" id="weight" min="1" step="0.5" value="5" required />
+            </div>
+            <div class="form-group">
+              <label>Pickup Time (आउने समय)</label>
+              <select id="timeSlot">
+                <option>Today, 2:00 PM - 5:00 PM (आज दिउँसो)</option>
+                <option>Tomorrow, 8:00 AM - 11:00 AM (भोलि बिहान)</option>
+                <option>Tomorrow, 2:00 PM - 5:00 PM (भोलि दिउँसो)</option>
+              </select>
+            </div>
+
+            <div class="estimate-box">
+              <span>Estimated Cash (अनुमानित रकम):</span>
+              <span id="estimatedPrice">Rs. 100</span>
+            </div>
+
+            <button type="submit" class="primary">Call Trash Buyer (बोलाउनुहोस्)</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>My Pickup Orders (मेरो अर्डरहरू)</h2>
+          <ul id="pickupList" class="pickup-list">
+            <li class="empty">No orders yet. Pick a picture and fill the form! (अझै अर्डर छैन।)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: VISUAL TRASH GUIDE WITH VOICE SEARCH -->
+    <div id="page2" class="page">
+      <div class="card">
+        <h2>Tap a Picture, Type, or Speak (तस्बिर छान्नुहोस्, लेख्नुहोस् वा बोल्नुहोस्)</h2>
+        <div class="search-row">
+          <input type="text" id="exploreInput" placeholder="Type or tap Speak: clothes, leather, bottle, paper, food..." />
+          <button type="button" class="voice-btn" id="voiceBtn">🎤 Speak (बोल्नुहोस्)</button>
+          <button type="button" class="primary" id="searchBtn">Show (देखाउनुहोस्)</button>
+        </div>
+        <div class="voice-status" id="voiceStatus"></div>
+
+        <div class="visual-grid" id="page2Grid">
+          <div class="visual-card" data-query="clothes">
+            <div class="photo">👕</div>
+            <div class="name">Clothes (कपडा / लुगा)</div>
+          </div>
+          <div class="visual-card" data-query="leather">
+            <div class="photo">👞</div>
+            <div class="name">Leather / Shoe (छाला / जुत्ता)</div>
+          </div>
+          <div class="visual-card" data-query="plastic bottle">
+            <div class="photo">🧴</div>
+            <div class="name">Plastic Bottle (प्लास्टिक)</div>
+          </div>
+          <div class="visual-card" data-query="paper">
+            <div class="photo">📰</div>
+            <div class="name">Paper / Box (कागज / गत्ता)</div>
+          </div>
+          <div class="visual-card" data-query="glass">
+            <div class="photo">🍾</div>
+            <div class="name">Glass Bottle (सिसा)</div>
+          </div>
+          <div class="visual-card" data-query="metal can">
+            <div class="photo">🥫</div>
+            <div class="name">Metal Can (टिन / फलाम)</div>
+          </div>
+          <div class="visual-card" data-query="battery">
+            <div class="photo">🔋</div>
+            <div class="name">Old Battery (पुरानो ब्याट्री)</div>
+          </div>
+          <div class="visual-card" data-query="food waste">
+            <div class="photo">🍌</div>
+            <div class="name">Food Waste (कुहिने फोहोर)</div>
+          </div>
+        </div>
+
+        <div id="explorerResult" class="explorer-result">
+          <div class="big-preview">
+            <div class="big-photo" id="exIcon">📦</div>
+            <div>
+              <h3 id="exTitle" style="font-size:25px; margin-bottom:6px;"></h3>
+              <span id="exBadge" class="badge" style="font-size:15px; padding:6px 14px;"></span>
+            </div>
+          </div>
+
+          <div class="reason-box">
+            <strong>Where it goes & Why (कहाँ जाने र किन):</strong><br/>
+            <span id="exReason"></span>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <div class="label">Can Be Composted? (मल बन्न सक्छ?)</div>
+              <div class="value" id="exCompost"></div>
+            </div>
+            <div class="info-box">
+              <div class="label">Decomposition Time (कुहिने समय)</div>
+              <div class="value" id="exDecomp"></div>
+            </div>
+            <div class="info-box">
+              <div class="label">Daily Waste / Person (दैनिक फोहोर)</div>
+              <div class="value" id="exDaily"></div>
+            </div>
+            <div class="info-box">
+              <div class="label">Daily Source (दैनिक स्रोत)</div>
+              <div class="value" id="exOutcome"></div>
+            </div>
+          </div>
+
+          <div class="recycle-bar-labels">
+            <span style="color:#16a34a;">Recycled / Reused (पुनः प्रयोग): <span id="exRecPct"></span></span>
+            <span style="color:#dc2626;">Remaining Unrecycled (बाँकी फोहोर): <span id="exRemPct"></span></span>
+          </div>
+          <div class="bar-track">
+            <div id="exBar" class="bar-recycled"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: CLIMATE CHANGE & AI ROADMAP -->
+    <div id="page3" class="page">
+      <div class="card">
+        <h2>Climate Change → Waste → How AI Helps (जलवायु परिवर्तन, फोहोर र AI)</h2>
+        <p class="hint-text">CleanDrop connects everyday household actions to climate action—with live browser voice search today and an AI roadmap for tomorrow.</p>
+
+        <div class="reason-box">
+          <strong>Why Waste Matters for Climate Change (फोहोर र जलवायु परिवर्तन):</strong><br/>
+          When food scraps rot in landfills without air, they release <strong>methane</strong>, a strong greenhouse gas. Separating organic waste for compost and selling recyclables (paper, plastic, metal, glass) reduces landfill emissions and saves factory energy.
+        </div>
+
+        <div class="ai-grid">
+          <div class="ai-card">
+            <div class="icon">🎤</div>
+            <h3>Voice Search — Live Today! (आवाजबाट खोज - चालु)</h3>
+            <p>Built into Page 2 using the browser Web Speech API so users can speak a waste item instead of typing.</p>
+          </div>
+          <div class="ai-card">
+            <div class="icon">📷</div>
+            <h3>AI Camera Sorting (क्यामेराबाट फोहोर चिन्ने)</h3>
+            <p>Future feature: Point a phone camera at any trash item, and AI identifies whether it is recyclable, compostable, or e-waste.</p>
+          </div>
+          <div class="ai-card">
+            <div class="icon">🗺️</div>
+            <h3>Smart Pickup Routes (छिटो र सफा रुट)</h3>
+            <p>Future feature: AI groups nearby household pickups in Kirtipur so scrap buyers travel shorter distances and burn less fuel.</p>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Prototype Note (प्रोटोटाइप जानकारी):</strong> Voice Search on Page 2 runs live via the browser Web Speech API (best in Chrome/Edge). Camera sorting and route optimization are planned next-stage upgrades.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wasteOptions = [
+      { label: "Paper / Cardboard (कागज / गत्ता)", rate: 20 },
+      { label: "Plastic Bottles (प्लास्टिकका बोतल)", rate: 25 },
+      { label: "Metal / Iron / Tin (फलाम / टिन)", rate: 45 },
+      { label: "Glass Bottles (सिसाका बोतल)", rate: 10 },
+      { label: "E-Waste (पुरानो ब्याट्री / तार)", rate: 80 }
+    ];
+
+    function switchPage(num) {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById("page" + i).classList.toggle("active", i === num);
+        document.getElementById("tab" + i).classList.toggle("active", i === num);
+      }
+    }
+
+    document.getElementById("tab1").addEventListener("click", () => switchPage(1));
+    document.getElementById("tab2").addEventListener("click", () => switchPage(2));
+    document.getElementById("tab3").addEventListener("click", () => switchPage(3));
+
+    function selectWasteIndex(idx) {
+      const numIdx = Number(idx);
+      const chosen = wasteOptions[numIdx] || wasteOptions[0];
+      document.getElementById("wasteType").value = String(numIdx);
+      document.getElementById("pickedBanner").textContent =
+        "Selected for Order (छानिएको फोहोर): " + chosen.label;
+
+      document.querySelectorAll("#page1Grid .visual-card").forEach((card, i) => {
+        card.classList.toggle("selected", i === numIdx);
+      });
+
+      updateEstimate();
+    }
+
+    document.querySelectorAll("#page1Grid .visual-card").forEach((card) => {
+      card.addEventListener("click", () => selectWasteIndex(card.dataset.index));
+    });
+
+    document.getElementById("wasteType").addEventListener("change", (e) => selectWasteIndex(e.target.value));
+    document.getElementById("weight").addEventListener("input", updateEstimate);
+
+    let pickups = JSON.parse(localStorage.getItem("cleanDropPickups") || "[]");
+
+    function updateEstimate() {
+      const idx = Number(document.getElementById("wasteType").value) || 0;
+      const rate = wasteOptions[idx].rate;
+      const weight = Number(document.getElementById("weight").value) || 0;
+      document.getElementById("estimatedPrice").textContent = "Rs. " + Math.round(rate * weight);
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const idx = Number(document.getElementById("wasteType").value) || 0;
+      const chosen = wasteOptions[idx];
+      const weight = Number(document.getElementById("weight").value);
+
+      pickups.unshift({
+        id: Date.now(),
+        name: document.getElementById("name").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        wasteType: chosen.label,
+        weight,
+        payout: Math.round(chosen.rate * weight),
+        timeSlot: document.getElementById("timeSlot").value,
+        status: "Buyer Coming (आउँदैछ)"
+      });
+
+      saveAndRender();
+      document.getElementById("bookingForm").reset();
+      selectWasteIndex(0);
+    });
+
+    function markComplete(id) {
+      pickups = pickups.map(p => (p.id === id ? { ...p, status: "Picked Up (लगिसक्यो)" } : p));
+      saveAndRender();
+    }
+
+    function deletePickup(id) {
+      pickups = pickups.filter(p => p.id !== id);
+      saveAndRender();
+    }
+
+    function saveAndRender() {
+      localStorage.setItem("cleanDropPickups", JSON.stringify(pickups));
+      renderPickups();
+    }
+
+    function renderPickups() {
+      const list = document.getElementById("pickupList");
+      list.innerHTML = "";
+      let totalKg = 0;
+      let totalEarned = 0;
+
+      if (pickups.length === 0) {
+        list.innerHTML = '<li class="empty">No orders yet. Pick a picture and fill the form! (अझै अर्डर छैन।)</li>';
+      } else {
+        pickups.forEach(p => {
+          const isDone = p.status.includes("Picked Up");
+          if (isDone) {
+            totalKg += p.weight;
+            totalEarned += p.payout;
+          }
+          const li = document.createElement("li");
+          li.className = "pickup-item" + (isDone ? " done" : "");
+          li.innerHTML = `
+            <div class="pickup-info">
+              <h4>${p.wasteType} (${p.weight} kg) — Rs. ${p.payout}</h4>
+              <p>${p.name} • ${p.address} • ${p.phone}</p>
+              <p>${p.timeSlot}</p>
+              <span class="badge ${isDone ? "badge-done" : "badge-pending"}">${p.status}</span>
+            </div>
+            <div class="action-btns">
+              ${!isDone ? `<button type="button" class="btn-sm btn-complete" onclick="markComplete(${p.id})">Done (सकियो)</button>` : ""}
+              <button type="button" class="btn-sm btn-delete" onclick="deletePickup(${p.id})">Delete (हटाउनुहोस्)</button>
+            </div>
+          `;
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById("totalKg").textContent = totalKg + " kg";
+      document.getElementById("totalEarned").textContent = "Rs. " + totalEarned;
+    }
+
+    const explorerDB = [
+      {
+        keywords: ["cloth", "clothes", "shirt", "pant", "dress", "कपडा", "लुगा"],
+        icon: "👕",
+        title: "Clothes (कपडा / लुगा)",
+        dest: "Donate, Repair or Trash (दान, मर्मत वा फोहोर)",
+        badgeCls: "badge-landfill",
+        reason: "Good clothes can be donated or reused; torn or synthetic fabric often goes to regular waste because mixed fibers are hard to recycle. (राम्रा लुगा अरूलाई दिन वा मर्मत गर्न सकिन्छ; च्यातेको वा मिश्रित धागो सजिलै पुनः प्रयोग हुँदैन।)",
+        compost: "Pure cotton: Slow / Synthetic: No (सुती ढिलो, अरू होइन)",
+        decomp: "Few months – 40+ yrs (केही महिना–४०+ वर्ष)",
+        daily: "~25 g / person (~२५ ग्राम)",
+        outcome: "Old shirts, pants, wear (पुराना लुगा)",
+        recycled: 15
+      },
+      {
+        keywords: ["leather", "shoe", "belt", "bag", "jacket", "छाला", "जुत्ता"],
+        icon: "👞",
+        title: "Leather (छाला - जुत्ता, ब्याग)",
+        dest: "Reuse or Trash (मर्मत वा फोहोर)",
+        badgeCls: "badge-landfill",
+        reason: "Treated leather contains chemicals and dyes so it breaks down slowly. Repairing it or passing it on is best. (छालामा रसायन हुने भएकाले सजिलै कुहिँदैन; मर्मत गरी पुनः प्रयोग गर्नु राम्रो हुन्छ।)",
+        compost: "No (होइन)",
+        decomp: "25 – 50 years (२५–५० वर्ष)",
+        daily: "~15 g / person (~१५ ग्राम)",
+        outcome: "Shoes & bags (जुत्ता, ब्याग)",
+        recycled: 15
+      },
+      {
+        keywords: ["plastic", "bottle", "wrapper", "polythene", "bag", "प्लास्टिक", "बोतल"],
+        icon: "🧴",
+        title: "Plastic Bottles (प्लास्टिकका बोतल)",
+        dest: "Sell to Buyer (कबाडीलाई बेच्नुहोस्)",
+        badgeCls: "badge-recycle",
+        reason: "Clean plastic bottles can be melted and reused, while scattered plastic harms soil and drains. (सफा प्लास्टिकका बोतल पुनः प्रयोग गर्न सकिन्छ; बाहिर फालेमा वातावरण बिगार्छ।)",
+        compost: "No (होइन)",
+        decomp: "450+ years (४५०+ वर्ष)",
+        daily: "~100–150 g / person (~१००–१५० ग्राम)",
+        outcome: "Bottles & packets (बोतल, झोला)",
+        recycled: 9
+      },
+      {
+        keywords: ["paper", "cardboard", "newspaper", "box", "book", "कागज", "गत्ता"],
+        icon: "📰",
+        title: "Paper & Cardboard (कागज र गत्ता)",
+        dest: "Sell to Buyer (कबाडीलाई बेच्नुहोस्)",
+        badgeCls: "badge-recycle",
+        reason: "Recycling clean paper and cardboard saves trees and energy. (सफा कागज र गत्ता पुनः प्रयोग गर्दा रूख जोगिन्छ।)",
+        compost: "Clean paper: Yes (सफा कागज - हो)",
+        decomp: "2 – 6 weeks (२–६ हप्ता)",
+        daily: "~200 g / person (~२०० ग्राम)",
+        outcome: "Boxes & papers (गत्ता, कागज)",
+        recycled: 65
+      },
+      {
+        keywords: ["glass", "jar", "mirror", "सिसा"],
+        icon: "🍾",
+        title: "Glass Bottles (सिसाका बोतल)",
+        dest: "Sell to Buyer (कबाडीलाई बेच्नुहोस्)",
+        badgeCls: "badge-recycle",
+        reason: "Glass can be melted and reused many times safely. (सिसा पगालेर बारम्बार पुनः प्रयोग गर्न सकिन्छ।)",
+        compost: "No (होइन)",
+        decomp: "Very slow / 1M+ yrs (धेरै ढिलो)",
+        daily: "~40 g / person (~४० ग्राम)",
+        outcome: "Glass jars & bottles (सिसाका बोतल)",
+        recycled: 30
+      },
+      {
+        keywords: ["metal", "can", "iron", "tin", "aluminum", "फलाम", "टिन"],
+        icon: "🥫",
+        title: "Metal & Tin (फलाम र टिन)",
+        dest: "Sell to Buyer (कबाडीलाई बेच्नुहोस्)",
+        badgeCls: "badge-recycle",
+        reason: "Metal holds good scrap value and can be melted down easily. (फलाम र टिनको राम्रो मूल्य आउँछ र सजिलै पुनः प्रयोग हुन्छ।)",
+        compost: "No (होइन)",
+        decomp: "50 – 200 years (५०–२०० वर्ष)",
+        daily: "~30 g / person (~३० ग्राम)",
+        outcome: "Cans & tins (बट्टा, टिन)",
+        recycled: 50
+      },
+      {
+        keywords: ["battery", "batteries", "phone", "charger", "wire", "ब्याट्री", "तार"],
+        icon: "🔋",
+        title: "Old Battery & Wires (पुरानो ब्याट्री र तार)",
+        dest: "Keep Separate (छुट्टै राख्नुहोस्)",
+        badgeCls: "badge-hazard",
+        reason: "Old batteries can leak harmful substances into soil and water. (पुरानो ब्याट्रीबाट निस्कने रसायन माटो र पानीका लागि हानिकारक हुन्छ।)",
+        compost: "No (होइन)",
+        decomp: "100+ years (१००+ वर्ष)",
+        daily: "~20 g / person (~२० ग्राम)",
+        outcome: "Batteries & wires (ब्याट्री, तार)",
+        recycled: 22
+      },
+      {
+        keywords: ["food", "banana", "vegetable", "fruit", "peel", "kitchen", "कुहिने", "तरकारी"],
+        icon: "🍌",
+        title: "Food Waste (कुहिने फोहोर)",
+        dest: "Compost / Soil (मल / कम्पोस्ट)",
+        badgeCls: "badge-compost",
+        reason: "Food scraps and peels break down naturally into compost for plants. (तरकारी र फलफूलका बोक्रा कुहिएर बिरुवाका लागि मल बन्छ।)",
+        compost: "Yes — 100% (हो - पूर्ण रूपमा)",
+        decomp: "2 weeks – 6 months (२ हप्ता–६ महिना)",
+        daily: "~300 g / person (~३०० ग्राम)",
+        outcome: "Peels & leftovers (बोक्रा, बाँकी खाना)",
+        recycled: 20
+      }
+    ];
+
+    document.querySelectorAll("#page2Grid .visual-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll("#page2Grid .visual-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        document.getElementById("exploreInput").value = card.dataset.query;
+        searchExplorer();
+      });
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", searchExplorer);
+    document.getElementById("exploreInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchExplorer();
+    });
+
+    // VOICE SEARCH (Web Speech API)
+    const voiceBtn = document.getElementById("voiceBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    voiceBtn.addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        voiceStatus.textContent = "Voice search is not supported in this browser. Try Chrome or Edge.";
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      voiceBtn.classList.add("listening");
+      voiceBtn.textContent = "🎙️ Listening...";
+      voiceStatus.textContent = "Speak a waste item (e.g., plastic bottle, clothes, food waste)...";
+
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        document.getElementById("exploreInput").value = spoken;
+        voiceStatus.textContent = 'Heard: "' + spoken + '"';
+        searchExplorer();
+      };
+
+      recognition.onerror = () => {
+        voiceStatus.textContent = "Could not hear clearly. Please try again or type the item.";
+      };
+
+      recognition.onend = () => {
+        voiceBtn.classList.remove("listening");
+        voiceBtn.textContent = "🎤 Speak (बोल्नुहोस्)";
+      };
+
+      recognition.start();
+    });
+
+    function searchExplorer() {
+      const q = document.getElementById("exploreInput").value.trim().toLowerCase();
+      if (!q) return;
+
+      let match = explorerDB.find(item => item.keywords.some(k => q.includes(k)));
+      if (!match) {
+        match = {
+          icon: "🗑️",
+          title: q.charAt(0).toUpperCase() + q.slice(1),
+          dest: "Check Item (फोहोर जाँच्नुहोस्)",
+          badgeCls: "badge-landfill",
+          reason: "Not in the quick list yet; check if it can be sold on Page 1 or composted. (यो वस्तु सूचीमा छैन; बेच्न मिल्ने भए पहिलो पानामा हेर्नुहोस्।)",
+          compost: "Check item (जाँच्नुहोस्)",
+          decomp: "Varies (फरक हुन सक्छ)",
+          daily: "Unknown (अज्ञात)",
+          outcome: "Household item (घरायसी वस्तु)",
+          recycled: 10
+        };
+      }
+
+      const remaining = 100 - match.recycled;
+      document.getElementById("exIcon").textContent = match.icon;
+      document.getElementById("exTitle").textContent = match.title;
+      const badge = document.getElementById("exBadge");
+      badge.textContent = match.dest;
+      badge.className = "badge " + match.badgeCls;
+      document.getElementById("exReason").textContent = match.reason;
+      document.getElementById("exCompost").textContent = match.compost;
+      document.getElementById("exDecomp").textContent = match.decomp;
+      document.getElementById("exDaily").textContent = match.daily;
+      document.getElementById("exOutcome").textContent = match.outcome;
+      document.getElementById("exRecPct").textContent = match.recycled + "%";
+      document.getElementById("exRemPct").textContent = remaining + "%";
+      document.getElementById("exBar").style.width = match.recycled + "%";
+
+      document.getElementById("explorerResult").classList.add("show");
+    }
+
+    selectWasteIndex(0);
+    renderPickups();
+  </script>
+</body>
+</html>
