@@ -1,8 +1,11 @@
 # Innov8
 **TEAM MEAMBERS**
 Leader: Ramit Dura
+
 Researcher:Pratik swar
+
 Developer:Rishav Maharjan
+
 Presenter:Govinda Pangali
                                             CLEANDROP
  ### Climate Impacts of Waste and Who They Affect?
