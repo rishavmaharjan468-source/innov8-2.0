@@ -52,3 +52,5 @@ f.Supports browser voice search so users can speak waste items instead of typing
   
 **Conclusion**:CleanDrop brings together practical household waste sorting, scrap pickup tracking, and bilingual English and Nepali usability in a lightweight browser prototype built for Kathmandu. By helping households separate compostable and recyclable materials today—while offering voice search now and planning future AI upgrades like camera sorting and route optimization—it creates a simple, accessible step toward cleaner neighborhoods and lower waste-related climate impact.
 
+**VIDEO**
+ https://drive.google.com/file/d/18rNuC5IbCoXhLqTeKF62oEkmra7s1Z9w/view?usp=sharing
