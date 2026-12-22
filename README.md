@@ -22,13 +22,9 @@ c.keeps kitchen scraps seperate from paper and plastic.
 ### 4. How AI Is Used (Today vs. Future)
 
 * **Active Today:** Browser Voice Search on the Trash Photo Guide so users can speak a waste item instead of typing (best in Chrome/Edge).
-* 
 * **Planned Next Steps:** AI camera sorting for waste classification, Nepali voice pickup booking, and smart pickup routing across Kathmandu to cut fuel emissions.
-
 ### 5. software Structure & Features 
 * **Tab 1 — Call Trash Buyer:** Tap-to-select picture cards (Paper & Box, Plastic Bottle, Metal & Tin, Glass Bottle, Battery / Wire), automatic cash estimate (`rate × weight`), `localStorage` order list, and Done/Delete actions.
-* 
 * **Tab 2 — Trash Photo Guide:** Search bar, Speak button, 8 visual cards (Clothes, Leather, Plastic Bottle, Paper & Box, Glass Bottle, Metal Can, Old Battery, Food Waste), and detailed compost, decomposition, daily waste, and recycling-share cards.
-* 
 * **Tab 3 — Climate & AI Roadmap:** Climate-waste explanation, live voice feature callout, planned AI upgrades, and prototype scope note.
 
