@@ -1,5 +1,4 @@
 # Innov8 
-
                                                              CLEANDROP
 1. **ABOUT OUR SOFTWARE**: Basically it is a  English and Nepali browser prototype connecting household waste sorting, scrap pickup booking, and climate action, with voice search today and an AI roadmap ahead.
 
